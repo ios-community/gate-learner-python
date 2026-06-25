@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+*_cache
+htmlcov
+
+benchmark_report.html
+benchmark_results.json
+problem.txt
+source.txt

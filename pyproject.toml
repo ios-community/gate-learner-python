@@ -1,0 +1,95 @@
+[project]
+name = "gate_learner"
+version = "0.1.0"
+description = "A multilayer perceptron engine to learn N-input logic gates."
+readme = "README.md"
+authors = [
+    { name = "Dzulkifli Anwar", email = "dzulkiflianwar2@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "typer>=0.26.7",
+]
+
+[project.optional-dependencies]
+visualise = [
+    "matplotlib>=3.11.0",
+]
+
+[project.scripts]
+gate-learner = "gate_learner.main:app"
+
+[build-system]
+requires = ["uv_build>=0.11.24,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mkdocs>=1.6.1",
+    "mkdocs-material>=9.7.6",
+    "mkdocstrings[python]>=1.0.4",
+    "pyperf>=2.10.0",
+    "pytest>=9.1.1",
+    "pytest-benchmark>=5.2.3",
+    "pytest-cov>=7.1.0",
+    "pytest-html>=4.2.0",
+    "ruff>=0.15.19",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "D",
+    "I",
+    "UP",
+    "E",
+    "W",
+    "F",
+    "N",
+    "B",
+    "C4",
+    "RUF",
+]
+
+ignore = [
+    "D203",
+    "D213",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+addopts = """
+    --doctest-modules
+    --cov=gate_learner
+    --cov-report=json
+    --benchmark-json=benchmark_results.json
+    --html=benchmark_report.html
+    --self-contained-html
+"""
+
+[tool.coverage.run]
+source = ["gate_learner"]
+omit = [
+    "tests/*",
+    "benches/*",
+    "src/gate_learner/main.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]

@@ -1,0 +1,76 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  UV_SYSTEM_PYTHON: 1
+
+jobs:
+  check:
+    name: Code Quality & Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run Ruff Check
+        run: uv run ruff check .
+
+      - name: Run Ruff Format Check
+        run: uv run ruff format --check .
+
+  test:
+    name: Test Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --all-extras
+
+      - name: Run Tests
+        run: uv run pytest
+
+      - name: Run Benchmarks
+        run: uv run python benches/mlp_benchmark.py --fast -o benchmark_results.json
+
+      - name: Run Memory Profiler
+        run: uv run memray run -o memray_results.bin benches/profile_mlp.py
+
+      - name: Generate HTML Flamegraph
+        run: uv run memray flamegraph -f -o memray_report.html memray_results.bin
+
+      - name: Generate JSON Stats
+        run: uv run memray stats --json -f -o memray_report.json memray_results.bin
+
+      - name: Upload Memory Profile Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-memory-reports
+          path: |
+            memray_report.html
+            memray_report.json
